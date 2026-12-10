@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { 
   Moon, Search, RefreshCw, ChevronRight, X, ShieldAlert, 
-  Activity, Users, AlertTriangle, Sparkles, Filter
+  Activity, Users, AlertTriangle, Sparkles, Filter, FileText
 } from 'lucide-react';
 import { fetchAllAssessments } from './supabaseClient';
 import { evaluateTestPathAndSafety } from './utils/clinicalRules';
@@ -211,6 +211,32 @@ export default function App() {
           >
             <RefreshCw size={14} className={loading ? 'spin-animation' : ''} />
             <span>Refresh</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => window.open('/prescription-pad.html', '_blank', 'noopener,noreferrer')}
+            title="Open Prescription Pad"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              background: '#0F766E',
+              border: '1px solid #0F766E',
+              color: '#FFFFFF',
+              height: 36,
+              padding: '0 14px',
+              borderRadius: 9,
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'all 0.15s ease'
+            }}
+            onMouseEnter={e => e.currentTarget.style.background = '#0D9488'}
+            onMouseLeave={e => e.currentTarget.style.background = '#0F766E'}
+          >
+            <FileText size={14} />
+            <span>Prescription Pad</span>
           </button>
         </div>
       </header>

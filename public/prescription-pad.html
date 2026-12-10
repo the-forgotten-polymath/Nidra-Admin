@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Sleep Consultation — Prescription Pad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --clinical-blue: #1b5a96;
+      --clinical-blue-dark: #144675;
+      --clinical-green: #2e8b57;
+      --sidebar-bg: #f8fafc;
+      --border-slate: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #e2e8f0;
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Strict A4 Page Container */
+    .pad-viewport {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 76px 16px 40px 16px;
+      overflow-x: auto;
+    }
+
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      min-width: 210mm;
+      max-height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      border-radius: 2px;
+    }
+
+    /* Clean Prescription Line Inputs */
+    .rx-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #94a3b8;
+      color: #0f172a;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 1px 3px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .rx-input:focus {
+      border-bottom-color: var(--clinical-blue);
+      background-color: rgba(27, 90, 150, 0.04);
+    }
+
+    .rx-input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .rx-textarea {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      color: #0f172a;
+      font-size: 11.5px;
+      line-height: 1.55;
+      padding: 4px 6px;
+      resize: none;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .rx-textarea:hover {
+      border-color: #e2e8f0;
+    }
+
+    .rx-textarea:focus {
+      border-color: var(--clinical-blue);
+      background-color: rgba(27, 90, 150, 0.02);
+    }
+
+    /* Subtle Ruled Background for Spacious Clinical Notes */
+    .ruled-notes {
+      background-image: linear-gradient(to bottom, transparent 21px, #e2e8f0 22px);
+      background-size: 100% 22px;
+      line-height: 22px !important;
+      padding-top: 1px;
+    }
+
+    /* Pill / Toggle Buttons */
+    .rx-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+
+    .rx-pill:hover {
+      border-color: var(--clinical-blue);
+      color: var(--clinical-blue);
+    }
+
+    .rx-pill.active {
+      background-color: var(--clinical-blue);
+      border-color: var(--clinical-blue);
+      color: #ffffff;
+    }
+
+    .rx-pill.active-green {
+      background-color: var(--clinical-green);
+      border-color: var(--clinical-green);
+      color: #ffffff;
+    }
+
+    .rx-pill.active-amber {
+      background-color: #d97706;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+
+    .rx-pill.active-red {
+      background-color: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    /* Custom Compact Checkbox */
+    .rx-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      color: #1e293b;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .rx-check-label input[type="checkbox"],
+    .rx-check-label input[type="radio"] {
+      accent-color: var(--clinical-blue);
+      width: 12px;
+      height: 12px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* Verified Badge */
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      color: #64748b;
+      background: #ffffff;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .verified-badge.is-verified {
+      background-color: #ecfdf5;
+      border-color: #10b981;
+      color: #047857;
+    }
+
+    /* Bottom Blue-Green Accent Bar */
+    .accent-bar {
+      height: 7px;
+      width: 100%;
+      display: flex;
+      flex-shrink: 0;
+    }
+
+    .accent-bar-blue {
+      width: 32%;
+      background-color: var(--clinical-blue);
+    }
+
+    .accent-bar-green {
+      width: 68%;
+      background-color: var(--clinical-green);
+    }
+
+    /* Toast Notification */
+    #toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Print Media Rules — Strict 2-Page A4 */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .pad-viewport {
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+
+      .a4-page {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+      }
+
+      #page-1 {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      #page-2 {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .rx-textarea,
+      .rx-input {
+        border-color: #94a3b8;
+        background: transparent !important;
+      }
+
+      .rx-textarea {
+        border-color: transparent !important;
+      }
+
+      .rx-input::placeholder,
+      .rx-textarea::placeholder {
+        color: transparent !important;
+      }
+
+      input[type="date"]::-webkit-calendar-picker-indicator,
+      input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Non-Printable Toolbar -->
+  <div class="no-print fixed top-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700 shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-[#1b5a96] flex items-center justify-center font-bold text-sm shadow-inner">
+          Rx
+        </div>
+        <div>
+          <div class="text-sm font-semibold leading-tight">Online Sleep Consultation — Prescription Pad</div>
+          <div class="text-[11px] text-slate-400">Strict 2-Page A4 Clinical Layout • Auto-Sync & Print Ready</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-sample" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-100 transition cursor-pointer">
+          Fill Sample Data
+        </button>
+        <button type="button" id="btn-clear" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-800 hover:bg-red-600/90 border border-slate-600 hover:border-red-500 text-slate-200 transition cursor-pointer">
+          Clear Pad
+        </button>
+        <button type="button" id="btn-print" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#2e8b57] hover:bg-[#257347] text-white shadow transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Message Box -->
+  <div id="toast-msg" class="no-print"></div>
+
+  <!-- Main 2-Page A4 Viewport -->
+  <div class="pad-viewport">
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 1: CONSULTATION, CLINICAL PRESENTATION & WORKUP                  -->
+    <!-- ===================================================================== -->
+    <section id="page-1" class="a4-page">
+
+      <!-- TOP HEADER ROW -->
+      <header class="flex border-b border-slate-300 shrink-0">
+        <!-- Left Branding Block (32%) -->
+        <div class="w-[32%] bg-[#1b5a96] text-white px-4 py-3.5 flex flex-col justify-between">
+          <div class="flex items-center gap-2.5">
+            <!-- Inline SVG Medical Sleep Emblem -->
+            <div class="w-9 h-9 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-lg font-extrabold tracking-tight leading-none">SLEEP CARE</div>
+              <div class="text-[9.5px] font-medium text-blue-100 tracking-wide mt-0.5 uppercase">Online Sleep Consultation</div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2 border-t border-white/20 text-[9.5px] leading-snug text-blue-50 space-y-0.5">
+            <div class="font-semibold text-white">Telemedicine &amp; Nidra </div>
+            <div>Helpline: +91 1800-000-SLEEP</div>
+            <div>Web: https://nidra-web-sigma.vercel.app</div>
+          </div>
+        </div>
+
+        <!-- Right Patient & Consultation Header (68%) -->
+        <div class="w-[68%] bg-[#f8fafc] px-4 py-3 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-1.5">
+            <div>
+              <h1 class="text-[15px] font-bold text-[#1b5a96] leading-tight">
+                Online Sleep Consultation — Prescription Pad
+              </h1>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10.5px] text-slate-600 shrink-0">
+              <span class="font-semibold">Date &amp; Time:</span>
+              <input type="datetime-local" id="p1-datetime" class="rx-input w-[142px] text-[10.5px]" />
+            </div>
+          </div>
+
+          <!-- Patient Demographics Grid -->
+          <div class="grid grid-cols-12 gap-x-3 gap-y-1.5 mt-2 text-[11px]">
+            <!-- Row 1: Name, Age, Gender -->
+            <div class="col-span-6 flex items-center gap-1.5">
+              <span class="font-semibold text-slate-600 shrink-0">Patient Name:</span>
+              <input type="text" id="p1-name" placeholder="Full name" class="rx-input w-full" />
+            </div>
+            <div class="col-span-2 flex items-center gap-1">
+              <span class="font-semibold text-slate-600 shrink-0">Age:</span>
+              <input type="number" id="p1-age" min="0" max="120" placeholder="—" class="rx-input w-full text-center" />
+              <span class="text-slate-500 text-[10px]">y</span>
+            </div>
+            <div class="col-span-4 flex items-center gap-2 justify-end">
+              <span class="font-semibold text-slate-600">Gender:</span>
+              <label class="rx-check-label">
+                <input type="radio" name="p1-gender" value="Male" /> Male
+              </label>
+              <label class="rx-check-label">
+                <input type="radio" name="p1-gender" value="Female" /> Female
+              </label>
+            </div>
+
+            <!-- Row 2: Contact, City* -->
+            <div class="col-span-6 flex items-center gap-1.5">
+              <span class="font-semibold text-slate-600 shrink-0">Contact No.:</span>
+              <input type="text" id="p1-contact" placeholder="+91 98XXXXXXXX" class="rx-input w-full" />
+            </div>
+            <div class="col-span-6 flex items-center gap-1.5">
+              <span class="font-semibold text-slate-600 shrink-0">City<span class="text-red-600">*</span>:</span>
+              <input type="text" id="p1-city" placeholder="City / Location" class="rx-input w-full" />
+            </div>
+
+            <!-- Row 3: Physician Name, Mode -->
+            <div class="col-span-6 flex items-center gap-1.5">
+              <span class="font-semibold text-slate-600 shrink-0">Physician:</span>
+              <input type="text" id="p1-physician" placeholder="Dr. Name" class="rx-input w-full" />
+            </div>
+            <div class="col-span-6 flex items-center gap-2 justify-end">
+              <span class="font-semibold text-slate-600">Mode:</span>
+              <label class="rx-check-label">
+                <input type="checkbox" id="mode-inperson" /> In person
+              </label>
+              <label class="rx-check-label">
+                <input type="checkbox" id="mode-video" /> Video
+              </label>
+              <label class="rx-check-label">
+                <input type="checkbox" id="mode-audio" /> Audio
+              </label>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN TWO-COLUMN BODY (PAGE 1) -->
+      <main class="flex flex-1 min-h-0">
+
+        <!-- LEFT SIDEBAR (32%) -->
+        <aside class="w-[32%] bg-[#f8fafc] border-r border-slate-300 px-3.5 py-3 flex flex-col justify-between gap-2.5 overflow-hidden">
+
+          <!-- Vitals Box -->
+          <div class="border-b border-slate-200 pb-2.5">
+            <div class="text-[11px] font-bold text-[#1b5a96] uppercase tracking-wider mb-1.5">Vitals</div>
+            <div class="grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-[10.5px]">
+              <div class="flex items-center gap-1">
+                <span class="font-semibold text-slate-600">Ht:</span>
+                <input type="number" id="vital-ht" placeholder="cm" class="rx-input w-full text-center" />
+                <span class="text-[9.5px] text-slate-500">cm</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-semibold text-slate-600">Wt:</span>
+                <input type="number" id="vital-wt" placeholder="kg" class="rx-input w-full text-center" />
+                <span class="text-[9.5px] text-slate-500">kg</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-semibold text-slate-600">BMI:</span>
+                <input type="text" id="vital-bmi" readonly placeholder="auto" class="rx-input w-full text-center font-bold text-[#1b5a96]" />
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-semibold text-slate-600">BP:</span>
+                <input type="text" id="vital-bp-sys" placeholder="120" class="rx-input w-8 text-center" />
+                <span class="text-slate-400">/</span>
+                <input type="text" id="vital-bp-dia" placeholder="80" class="rx-input w-8 text-center" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Comorbidities -->
+          <div class="border-b border-slate-200 pb-2.5">
+            <div class="text-[11px] font-bold text-[#1b5a96] uppercase tracking-wider mb-1.5">Comorbidities</div>
+            <div class="grid grid-cols-2 gap-y-1 gap-x-1">
+              <label class="rx-check-label"><input type="checkbox" id="comorb-htn" /> HTN</label>
+              <label class="rx-check-label"><input type="checkbox" id="comorb-dm" /> DM</label>
+              <label class="rx-check-label"><input type="checkbox" id="comorb-cad" /> CAD</label>
+              <label class="rx-check-label"><input type="checkbox" id="comorb-dep" /> Depression</label>
+              <label class="rx-check-label col-span-2"><input type="checkbox" id="comorb-asthma" /> Asthma / COPD</label>
+            </div>
+            <div class="flex items-center gap-1 mt-1.5 text-[10.5px]">
+              <span class="font-semibold text-slate-600 shrink-0">Other:</span>
+              <input type="text" id="comorb-other" placeholder="Specify..." class="rx-input w-full" />
+            </div>
+          </div>
+
+          <!-- Driving Safety -->
+          <div class="border-b border-slate-200 pb-2.5">
+            <div class="text-[11px] font-bold text-[#1b5a96] uppercase tracking-wider mb-1.5">Driving Safety</div>
+            <div class="flex flex-col gap-1" id="driving-safety-group">
+              <label class="rx-check-label"><input type="radio" name="driving-safety" value="Non-driver" /> Non-driver</label>
+              <label class="rx-check-label"><input type="radio" name="driving-safety" value="No safety concern" /> No safety concern</label>
+              <label class="rx-check-label text-amber-700 font-medium"><input type="radio" name="driving-safety" value="Near Accident" /> Near Accident*</label>
+              <label class="rx-check-label text-red-700 font-medium"><input type="radio" name="driving-safety" value="Accident" /> Accident*</label>
+            </div>
+          </div>
+
+          <!-- Clinical Possibility (Fetched + Verified) -->
+          <div class="border-b border-slate-200 pb-2.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold text-[#1b5a96] uppercase tracking-wider">Clinical Possibility</span>
+              <button type="button" id="badge-possibility" class="verified-badge" title="Click to toggle verified status">
+                Verified ✓
+              </button>
+            </div>
+            <textarea id="clinical-possibility" rows="3" placeholder="(Fetched from intake)..." class="rx-textarea bg-white/70 border border-slate-200 text-[10.5px]"></textarea>
+          </div>
+
+          <!-- Test Advised (Fetched + Verified) -->
+          <div class="border-b border-slate-200 pb-2.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold text-[#1b5a96] uppercase tracking-wider">Test Advised</span>
+              <button type="button" id="badge-test" class="verified-badge" title="Click to toggle verified status">
+                Verified ✓
+              </button>
+            </div>
+            <textarea id="test-advised" rows="3" placeholder="(Fetched) e.g., Level I / III PSG..." class="rx-textarea bg-white/70 border border-slate-200 text-[10.5px]"></textarea>
+          </div>
+
+          <!-- Book Test -->
+          <div>
+            <div class="text-[11px] font-bold text-[#1b5a96] uppercase tracking-wider mb-1.5">Book Test</div>
+            <div class="space-y-1.5 text-[10.5px]">
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-slate-600 shrink-0">Calendar:</span>
+                <input type="date" id="book-test-date" class="rx-input w-full text-[10.5px]" />
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-slate-600 shrink-0">Location / Dist.:</span>
+                <input type="text" id="book-test-loc" placeholder="Lab / Distributor" class="rx-input w-full" />
+              </div>
+            </div>
+          </div>
+
+        </aside>
+
+        <!-- RIGHT MAIN COLUMN (68%) — SPACIOUS CLINICAL PRESENTATION -->
+        <section class="w-[68%] px-5 py-3.5 flex flex-col justify-between bg-white">
+
+          <!-- Clinical Presentation Header & Symptoms Row -->
+          <div class="flex flex-col flex-1 min-h-0">
+            <div class="flex items-center justify-between border-b-2 border-[#1b5a96]/20 pb-1.5 mb-2.5">
+              <h2 class="text-[13px] font-bold text-[#1b5a96] uppercase tracking-wide">
+                Clinical Presentation
+              </h2>
+              <span class="text-[10px] text-slate-400 font-medium">History &amp; Examination Findings</span>
+            </div>
+
+            <!-- Symptoms (Fetched) + Duration -->
+            <div class="bg-slate-50/80 border border-slate-200 rounded-md p-2.5 mb-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span class="text-[11px] font-bold text-slate-700">Symptoms <span class="font-normal text-slate-500">(fetched from intake)</span></span>
+                <div class="flex items-center gap-1.5 text-[11px]">
+                  <span class="font-semibold text-slate-600">Duration: ×</span>
+                  <input type="number" id="symp-duration" min="0" placeholder="—" class="rx-input w-12 text-center" />
+                  <div class="flex items-center gap-1" id="symp-unit-group">
+                    <button type="button" class="rx-pill active" data-unit="Months">Months</button>
+                    <button type="button" class="rx-pill" data-unit="Years">Years</button>
+                  </div>
+                </div>
+              </div>
+              <textarea id="p1-symptoms" rows="2" placeholder="Loud snoring, witnessed apneas, excessive daytime sleepiness (ESS), morning headaches, nocturia..." class="rx-textarea bg-white border border-slate-200 text-[11.5px]"></textarea>
+            </div>
+
+            <!-- Generous Spacious Clinical Presentation & History Notes Area -->
+            <div class="flex-1 flex flex-col min-h-0 mb-3">
+              <label for="p1-clinical-notes" class="text-[11px] font-bold text-slate-700 mb-1">
+                Detailed Clinical Notes, Sleep History &amp; Examination:
+              </label>
+              <textarea
+                id="p1-clinical-notes"
+                class="rx-textarea ruled-notes flex-1 w-full text-[11.5px] border border-slate-100 rounded-md"
+                placeholder="Enter detailed clinical presentation, sleep schedule, airway/ENT findings (Mallampati, neck circumference), Epworth Sleepiness Scale (ESS), STOP-BANG score, and relevant systemic examination..."
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Current Medications* Section -->
+          <div class="border-t border-slate-200 pt-2.5 shrink-0">
+            <div class="flex items-center justify-between mb-1">
+              <label for="p1-medications" class="text-[11.5px] font-bold text-[#1b5a96] uppercase tracking-wide">
+                Current Medications<span class="text-red-600">*</span>
+              </label>
+              <span class="text-[9.5px] text-slate-400">List ongoing prescriptions / sedatives / supplements</span>
+            </div>
+            <textarea
+              id="p1-medications"
+              rows="4"
+              class="rx-textarea ruled-notes w-full text-[11.5px] border border-slate-100 rounded-md"
+              placeholder="1. ..."
+            ></textarea>
+          </div>
+
+        </section>
+      </main>
+
+      <!-- PAGE 1 FOOTER -->
+      <footer class="border-t border-slate-300 bg-slate-50 px-4 py-1.5 flex items-center justify-between text-[10px] text-slate-600 shrink-0">
+        <div>For online appointment or support, contact your <span class="font-semibold text-[#1b5a96]">Sleep Coach</span></div>
+        <div class="font-semibold text-slate-500">Page 1 of 2</div>
+      </footer>
+
+      <!-- BLUE-GREEN SPLIT BOTTOM ACCENT BAR -->
+      <div class="accent-bar">
+        <div class="accent-bar-blue"></div>
+        <div class="accent-bar-green"></div>
+      </div>
+    </section>
+
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 2: CLINICAL IMPRESSION (POST-PSG) & TREATMENT ADVISED            -->
+    <!-- ===================================================================== -->
+    <section id="page-2" class="a4-page">
+
+      <!-- COMPACT TOP CONTINUATION HEADER -->
+      <header class="flex border-b border-slate-300 shrink-0">
+        <!-- Left Mini Blue Brand Bar (32%) -->
+        <div class="w-[32%] bg-[#1b5a96] text-white px-4 py-2 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <span class="text-xs font-extrabold tracking-wide">SLEEP CARE</span>
+          </div>
+          <span class="text-[9.5px] text-blue-100 font-medium">Continuation Sheet</span>
+        </div>
+
+        <!-- Right Auto-Synced Patient Summary Strip (68%) -->
+        <div class="w-[68%] bg-[#f8fafc] px-4 py-2 flex items-center justify-between text-[10.5px] text-slate-700">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-0.5">
+            <div><span class="font-semibold text-slate-500">Patient:</span> <span id="p2-sync-name" class="font-bold text-slate-900">—</span></div>
+            <div><span class="font-semibold text-slate-500">Age/Sex:</span> <span id="p2-sync-agesex" class="font-semibold">—</span></div>
+            <div><span class="font-semibold text-slate-500">Date:</span> <span id="p2-sync-date" class="font-semibold">—</span></div>
+            <div><span class="font-semibold text-slate-500">Physician:</span> <span id="p2-sync-physician" class="font-semibold">—</span></div>
+          </div>
+          <div class="text-[10px] font-bold text-[#1b5a96] shrink-0 ml-2">Page 2 of 2</div>
+        </div>
+      </header>
+
+      <!-- MAIN TWO-COLUMN BODY (PAGE 2) -->
+      <main class="flex flex-1 min-h-0">
+
+        <!-- LEFT SIDEBAR (32%) -->
+        <aside class="w-[32%] bg-[#f8fafc] border-r border-slate-300 px-3.5 py-3 flex flex-col justify-between gap-3 overflow-hidden">
+
+          <!-- Clinical Impression (after PSG) -->
+          <div class="border-b border-slate-200 pb-3">
+            <div class="text-[11px] font-bold text-[#1b5a96] uppercase tracking-wider leading-tight">
+              Clinical Impression
+            </div>
+            <div class="text-[9.5px] text-slate-500 mb-2">(after PSG — modifiable)</div>
+
+            <!-- Sleep Study Status -->
+            <div class="mb-2.5">
+              <div class="text-[10px] font-semibold text-slate-600 mb-1">Sleep Study Status:</div>
+              <div class="flex flex-wrap gap-1" id="psg-level-group">
+                <button type="button" class="rx-pill" data-val="Not done">Not done</button>
+                <button type="button" class="rx-pill" data-val="Level I">Level I</button>
+                <button type="button" class="rx-pill" data-val="Level II">Level II</button>
+                <button type="button" class="rx-pill" data-val="Level III">Level III</button>
+                <button type="button" class="rx-pill" data-val="Level IV">Level IV</button>
+              </div>
+            </div>
+
+            <!-- Numeric Metrics: AHI, T90, ODI -->
+            <div class="grid grid-cols-3 gap-1.5 mb-3">
+              <div class="bg-white border border-slate-200 rounded p-1.5 text-center">
+                <div class="text-[9.5px] font-bold text-slate-500">AHI</div>
+                <input type="number" step="0.1" id="metric-ahi" placeholder="—" class="rx-input w-full text-center font-bold text-[#1b5a96] text-[12px]" />
+              </div>
+              <div class="bg-white border border-slate-200 rounded p-1.5 text-center">
+                <div class="text-[9.5px] font-bold text-slate-500">T90 (%)</div>
+                <input type="number" step="0.1" id="metric-t90" placeholder="—" class="rx-input w-full text-center font-bold text-slate-800 text-[12px]" />
+              </div>
+              <div class="bg-white border border-slate-200 rounded p-1.5 text-center">
+                <div class="text-[9.5px] font-bold text-slate-500">ODI</div>
+                <input type="number" step="0.1" id="metric-odi" placeholder="—" class="rx-input w-full text-center font-bold text-slate-800 text-[12px]" />
+              </div>
+            </div>
+
+            <!-- OSA Severity (Auto-highlighted from AHI or clickable) -->
+            <div>
+              <div class="text-[10px] font-semibold text-slate-600 mb-1">OSA Severity:</div>
+              <div class="grid grid-cols-2 gap-1.5" id="osa-severity-group">
+                <button type="button" class="rx-pill py-1.5 flex-col leading-tight" data-sev="none">
+                  <span>No OSA</span>
+                  <span class="text-[8.5px] opacity-80">&lt; 5</span>
+                </button>
+                <button type="button" class="rx-pill py-1.5 flex-col leading-tight" data-sev="mild">
+                  <span>Mild OSA</span>
+                  <span class="text-[8.5px] opacity-80">5 – 14.9</span>
+                </button>
+                <button type="button" class="rx-pill py-1.5 flex-col leading-tight" data-sev="moderate">
+                  <span>Moderate</span>
+                  <span class="text-[8.5px] opacity-80">15 – 29.9</span>
+                </button>
+                <button type="button" class="rx-pill py-1.5 flex-col leading-tight" data-sev="severe">
+                  <span>Severe OSA</span>
+                  <span class="text-[8.5px] opacity-80">&gt; 30</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diet Chart & Attachments -->
+          <div class="border-b border-slate-200 pb-3">
+            <div class="text-[11px] font-bold text-[#1b5a96] uppercase tracking-wider mb-1.5">
+              Diet Chart &amp; Attachments
+            </div>
+            <input type="file" id="diet-file-input" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" />
+            <button type="button" id="btn-upload-diet" class="no-print w-full py-1.5 px-2.5 rounded border border-dashed border-[#1b5a96] bg-blue-50/50 hover:bg-blue-50 text-[#1b5a96] text-[10.5px] font-semibold transition cursor-pointer flex items-center justify-center gap-1.5 mb-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              Upload Diet Chart / Report
+            </button>
+            <div id="diet-file-display" class="text-[10px] text-slate-600 bg-white border border-slate-200 rounded px-2 py-1.5 flex items-center justify-between">
+              <span class="truncate" id="diet-filename-text">No file attached</span>
+              <span id="diet-file-badge" class="hidden text-[9px] font-bold text-[#2e8b57] bg-emerald-50 px-1.5 py-0.5 rounded shrink-0 ml-1">Attached</span>
+            </div>
+          </div>
+
+          <!-- Follow-Up Box -->
+          <div class="border-b border-slate-200 pb-3">
+            <div class="text-[11px] font-bold text-[#1b5a96] uppercase tracking-wider mb-1.5">Follow-Up</div>
+            <div class="flex items-center gap-1.5 text-[11px]">
+              <span class="font-semibold text-slate-700 shrink-0">Follow up after</span>
+              <input type="text" id="followup-after" placeholder="e.g. 2 weeks" class="rx-input w-full" />
+            </div>
+          </div>
+
+          <!-- Sleep Coach Support Note -->
+          <div class="bg-blue-50/60 border border-blue-200/80 rounded-md p-2.5">
+            <div class="text-[10.5px] font-bold text-[#1b5a96] mb-1">Sleep Coach Support</div>
+            <p class="text-[10px] text-slate-700 leading-snug mb-1.5">
+              If you have any issue, you can contact sleep coach for online appointment:
+            </p>
+            <input type="text" id="sleep-coach-contact" placeholder="Phone / Booking Link" class="rx-input w-full text-[10.5px] bg-white/80" />
+          </div>
+
+        </aside>
+
+        <!-- RIGHT MAIN COLUMN (68%) — SPACIOUS TREATMENT ADVISED -->
+        <section class="w-[68%] px-5 py-3 flex flex-col justify-between bg-white">
+
+          <div class="flex flex-col flex-1 min-h-0 space-y-2.5">
+            <!-- Treatment Header with Rx Symbol -->
+            <div class="flex items-center justify-between border-b-2 border-[#1b5a96]/20 pb-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xl font-serif font-bold text-[#1b5a96] leading-none">℞</span>
+                <h2 class="text-[13px] font-bold text-[#1b5a96] uppercase tracking-wide">Treatment Advised</h2>
+              </div>
+              <span class="text-[10px] text-slate-400 font-medium">Sleep Therapy &amp; Lifestyle Plan</span>
+            </div>
+
+            <!-- 1. PAP THERAPY -->
+            <div class="border border-slate-200 rounded-md p-2.5 bg-slate-50/40">
+              <div class="flex items-center justify-between mb-1.5">
+                <div class="text-[11.5px] font-bold text-slate-800">1) PAP Therapy</div>
+                <span class="text-[10px] font-bold text-[#1b5a96] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                  ★ Use throughout sleep
+                </span>
+              </div>
+
+              <div class="space-y-1.5 text-[10.5px]">
+                <!-- Type & Pressure -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1" id="pap-type-group">
+                    <span class="font-semibold text-slate-600 mr-1">Type:</span>
+                    <button type="button" class="rx-pill" data-val="CPAP">CPAP</button>
+                    <button type="button" class="rx-pill" data-val="AutoPAP">AutoPAP</button>
+                    <button type="button" class="rx-pill" data-val="BiLevel">BiLevel</button>
+                    <button type="button" class="rx-pill" data-val="Other">Other</button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <span class="font-semibold text-slate-600">Pressure:</span>
+                    <input type="text" id="pap-pressure" placeholder="e.g. 6-14" class="rx-input w-16 text-center" />
+                    <span class="text-slate-500 text-[10px]">cm H₂O</span>
+                  </div>
+                </div>
+
+                <!-- Ramp & Humidifier -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1" id="pap-ramp-group">
+                    <span class="font-semibold text-slate-600 mr-0.5">Ramp (min):</span>
+                    <button type="button" class="rx-pill" data-val="5">5</button>
+                    <button type="button" class="rx-pill" data-val="10">10</button>
+                    <button type="button" class="rx-pill" data-val="15">15</button>
+                    <button type="button" class="rx-pill" data-val="20">20</button>
+                    <button type="button" class="rx-pill" data-val="25">25</button>
+                    <button type="button" class="rx-pill" data-val="30">30</button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <span class="font-semibold text-slate-600">Humidifier:</span>
+                    <input type="number" id="pap-humidifier" min="0" max="6" placeholder="0-6" class="rx-input w-12 text-center" />
+                    <span class="text-slate-400 text-[9.5px]">(0–6)</span>
+                  </div>
+                </div>
+
+                <!-- Mask Type & Size -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1" id="pap-mask-group">
+                    <span class="font-semibold text-slate-600 mr-1">Mask:</span>
+                    <button type="button" class="rx-pill" data-val="Nasal">Nasal</button>
+                    <button type="button" class="rx-pill" data-val="Full face">Full face</button>
+                    <button type="button" class="rx-pill" data-val="Pillow">Pillow</button>
+                  </div>
+                  <div class="flex items-center gap-1" id="pap-size-group">
+                    <span class="font-semibold text-slate-600 mr-1">Size:</span>
+                    <button type="button" class="rx-pill" data-val="S">S</button>
+                    <button type="button" class="rx-pill" data-val="M">M</button>
+                    <button type="button" class="rx-pill" data-val="L">L</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. SLEEP IN LATERAL POSITION + QR CODE -->
+            <div class="flex items-center justify-between gap-3 border border-slate-200 rounded-md p-2.5">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11.5px] font-bold text-slate-800">2) Sleep in Lateral Position:</span>
+                  <div class="flex items-center gap-1" id="lateral-toggle-group">
+                    <button type="button" class="rx-pill" data-val="Yes">Yes</button>
+                    <button type="button" class="rx-pill" data-val="No">No</button>
+                  </div>
+                </div>
+                <div class="text-[10.5px] text-slate-600">
+                  <span class="font-semibold text-slate-700">Advised:</span> Tennis ball technique (positional therapy to prevent supine sleep).
+                </div>
+              </div>
+              <!-- Clean Square Scan Video QR Placeholder -->
+              <div class="flex flex-col items-center shrink-0 border border-slate-300 rounded p-1 bg-white">
+                <svg class="w-10 h-10 text-slate-800" viewBox="0 0 36 36" fill="currentColor">
+                  <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm10-14h4v4h-4v-4zm6 0h4v2h-4v-2zm-6 6h2v4h-2v-4zm4 2h4v4h-4v-4zm6-2h6v2h-6v-2zm2 4h4v4h-4v-4zm-8 6h4v4h-4v-4zm6 2h6v2h-6v-2zm-12-2h2v4h-2v-4z" />
+                </svg>
+                <span class="text-[8px] font-bold text-[#1b5a96] uppercase tracking-tight mt-0.5">Scan Video</span>
+              </div>
+            </div>
+
+            <!-- 3. WEIGHT REDUCTION -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border border-slate-200 rounded-md px-2.5 py-2 text-[11px]">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-slate-800">3) Weight Reduction:</span>
+                <span class="text-slate-600">Diet</span>
+                <input type="number" id="diet-kcal" placeholder="1500" class="rx-input w-14 text-center font-semibold" />
+                <span class="text-slate-600 font-medium">Kcal</span>
+                <span class="text-[10px] text-slate-500">(High protein chart)</span>
+              </div>
+              <div id="p2-diet-status" class="text-[10px] font-semibold text-slate-400">
+                Chart: Not uploaded
+              </div>
+            </div>
+
+            <!-- 4. ADDITIONAL TREATMENT / MEDICATIONS (GENEROUS OPEN SPACE) -->
+            <div class="flex-1 flex flex-col min-h-0">
+              <div class="flex items-center justify-between mb-1">
+                <label for="p2-additional-rx" class="text-[11.5px] font-bold text-slate-800">
+                  4) Additional Treatment / Medications <span class="text-[10px] font-normal text-slate-500">(Custom prescriptions &amp; advice)</span>
+                </label>
+              </div>
+              <textarea
+                id="p2-additional-rx"
+                class="rx-textarea ruled-notes flex-1 w-full text-[11.5px] border border-slate-200 rounded-md"
+                placeholder="Type custom medications, nasal sprays, oral appliances, or additional clinical instructions here..."
+              ></textarea>
+            </div>
+
+            <!-- 5. SLEEP HYGIENE INSTRUCTIONS -->
+            <div>
+              <label for="p2-sleep-hygiene" class="text-[11.5px] font-bold text-slate-800 block mb-0.5">
+                5) Sleep Hygiene Instructions:
+              </label>
+              <textarea
+                id="p2-sleep-hygiene"
+                rows="2"
+                class="rx-textarea border border-slate-200 rounded-md text-[10.5px] leading-snug"
+                placeholder="Maintain fixed sleep/wake schedule; avoid caffeine/alcohol 6 hrs before bed; limit screens 1 hr prior to sleep; keep bedroom dark & cool."
+              >Maintain a consistent sleep-wake schedule; avoid caffeine, nicotine, and alcohol in the evening; avoid screens 1 hour before bedtime; keep bedroom dark, quiet, and cool.</textarea>
+            </div>
+
+            <!-- 6. DRIVING PRECAUTION ALERT BOX -->
+            <div class="bg-amber-50 border-l-4 border-red-600 border-y border-r border-amber-200 rounded-r-md px-3 py-1.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <div class="text-[11px] font-bold text-red-800">
+                  6) Do not drive till your sleepiness is better
+                </div>
+              </div>
+              <span class="text-[9.5px] font-bold text-red-700 uppercase tracking-wide shrink-0">(Driving Hazard*)</span>
+            </div>
+          </div>
+
+          <!-- BOTTOM RIGHT SIGN-OFF BLOCK -->
+          <div class="mt-2.5 pt-2 border-t border-slate-200 flex items-end justify-between gap-4 shrink-0">
+            <div class="text-[9.5px] text-slate-400 max-w-[210px] leading-tight">
+              Electronically generated prescription for Online Sleep Consultation. Valid with physician digital signature.
+            </div>
+
+            <!-- Clickable Digital Signature & Stamp Box -->
+            <div class="flex flex-col items-end">
+              <input type="file" id="sig-file-input" class="hidden" accept="image/*" />
+              <div id="sig-box" class="w-48 h-12 border border-dashed border-slate-300 rounded flex items-center justify-center cursor-pointer hover:border-[#1b5a96] hover:bg-blue-50/30 transition relative overflow-hidden" title="Click to upload signature image">
+                <img id="sig-img" src="" alt="Digital Signature" class="hidden max-h-11 max-w-full object-contain" />
+                <span id="sig-placeholder" class="text-[10px] text-slate-400 font-medium no-print">Click to upload signature</span>
+              </div>
+              <input type="text" id="sig-doctor-name" placeholder="Dr. Physician Name &amp; Reg. No." class="rx-input w-48 text-right text-[10.5px] font-bold text-slate-800 mt-0.5" />
+              <div class="text-[9px] text-slate-500 font-semibold uppercase tracking-wider">Digital Signature &amp; Stamp</div>
+            </div>
+          </div>
+
+        </section>
+      </main>
+
+      <!-- PAGE 2 FOOTER -->
+      <footer class="border-t border-slate-300 bg-slate-50 px-4 py-1.5 flex items-center justify-between text-[10px] text-slate-600 shrink-0">
+        <div>For online appointment or support, contact your <span class="font-semibold text-[#1b5a96]">Sleep Coach</span></div>
+        <div class="font-semibold text-slate-500">Page 2 of 2</div>
+      </footer>
+
+      <!-- BLUE-GREEN SPLIT BOTTOM ACCENT BAR -->
+      <div class="accent-bar">
+        <div class="accent-bar-blue"></div>
+        <div class="accent-bar-green"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Interactive Clinical Logic -->
+  <script>
+    (function () {
+      // Utility: Show subtle toast notification (never uses alert/confirm)
+      const toastEl = document.getElementById('toast-msg');
+      let toastTimer = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      // 1. Auto-Calculate BMI from Height (cm) & Weight (kg)
+      const htInput = document.getElementById('vital-ht');
+      const wtInput = document.getElementById('vital-wt');
+      const bmiInput = document.getElementById('vital-bmi');
+
+      function updateBMI() {
+        const ht = parseFloat(htInput.value);
+        const wt = parseFloat(wtInput.value);
+        if (ht > 0 && wt > 0) {
+          const meters = ht / 100;
+          const bmi = wt / (meters * meters);
+          bmiInput.value = bmi.toFixed(1);
+        } else {
+          bmiInput.value = '';
+        }
+      }
+      htInput.addEventListener('input', updateBMI);
+      wtInput.addEventListener('input', updateBMI);
+
+      // 2. Sync Page 1 Patient Info to Page 2 Continuation Header
+      const p1Name = document.getElementById('p1-name');
+      const p1Age = document.getElementById('p1-age');
+      const p1Date = document.getElementById('p1-datetime');
+      const p1Physician = document.getElementById('p1-physician');
+      const sigDoctorName = document.getElementById('sig-doctor-name');
+
+      const p2Name = document.getElementById('p2-sync-name');
+      const p2AgeSex = document.getElementById('p2-sync-agesex');
+      const p2Date = document.getElementById('p2-sync-date');
+      const p2Physician = document.getElementById('p2-sync-physician');
+
+      function syncHeader() {
+        p2Name.textContent = p1Name.value.trim() || '—';
+
+        const genderRadio = document.querySelector('input[name="p1-gender"]:checked');
+        const genderShort = genderRadio ? (genderRadio.value === 'Male' ? 'M' : 'F') : '';
+        const ageVal = p1Age.value.trim();
+        if (ageVal && genderShort) {
+          p2AgeSex.textContent = `${ageVal}y / ${genderShort}`;
+        } else if (ageVal) {
+          p2AgeSex.textContent = `${ageVal}y`;
+        } else if (genderShort) {
+          p2AgeSex.textContent = genderShort;
+        } else {
+          p2AgeSex.textContent = '—';
+        }
+
+        if (p1Date.value) {
+          const d = new Date(p1Date.value);
+          if (!isNaN(d.getTime())) {
+            p2Date.textContent = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+          } else {
+            p2Date.textContent = p1Date.value;
+          }
+        } else {
+          p2Date.textContent = '—';
+        }
+
+        const doc = p1Physician.value.trim();
+        p2Physician.textContent = doc || '—';
+        if (doc && !sigDoctorName.dataset.edited) {
+          sigDoctorName.value = doc;
+        }
+      }
+
+      [p1Name, p1Age, p1Date, p1Physician].forEach(el => el.addEventListener('input', syncHeader));
+      document.querySelectorAll('input[name="p1-gender"]').forEach(r => r.addEventListener('change', syncHeader));
+      sigDoctorName.addEventListener('input', () => { sigDoctorName.dataset.edited = 'true'; });
+
+      // 3. Toggleable Verified Badges
+      function setupVerifiedBadge(id) {
+        const badge = document.getElementById(id);
+        badge.addEventListener('click', () => {
+          badge.classList.toggle('is-verified');
+        });
+      }
+      setupVerifiedBadge('badge-possibility');
+      setupVerifiedBadge('badge-test');
+
+      // 4. Single-Select Pill Groups Helper
+      function setupPillGroup(groupId, activeClass = 'active') {
+        const group = document.getElementById(groupId);
+        if (!group) return;
+        const pills = group.querySelectorAll('.rx-pill');
+        pills.forEach(pill => {
+          pill.addEventListener('click', () => {
+            const alreadyActive = pill.classList.contains(activeClass);
+            pills.forEach(p => p.classList.remove('active', 'active-green', 'active-amber', 'active-red'));
+            if (!alreadyActive) {
+              pill.classList.add(activeClass);
+            }
+          });
+        });
+      }
+
+      setupPillGroup('symp-unit-group');
+      setupPillGroup('psg-level-group');
+      setupPillGroup('pap-type-group');
+      setupPillGroup('pap-ramp-group');
+      setupPillGroup('pap-mask-group');
+      setupPillGroup('pap-size-group');
+      setupPillGroup('lateral-toggle-group');
+
+      // 5. AHI-to-OSA Severity Auto-Highlighting & Manual Click
+      const ahiInput = document.getElementById('metric-ahi');
+      const osaPills = document.querySelectorAll('#osa-severity-group .rx-pill');
+
+      function setOSASeverity(sev) {
+        osaPills.forEach(p => {
+          p.classList.remove('active', 'active-green', 'active-amber', 'active-red');
+          if (p.dataset.sev === sev) {
+            if (sev === 'none') p.classList.add('active-green');
+            else if (sev === 'mild') p.classList.add('active');
+            else if (sev === 'moderate') p.classList.add('active-amber');
+            else if (sev === 'severe') p.classList.add('active-red');
+          }
+        });
+      }
+
+      osaPills.forEach(p => {
+        p.addEventListener('click', () => setOSASeverity(p.dataset.sev));
+      });
+
+      ahiInput.addEventListener('input', () => {
+        const val = parseFloat(ahiInput.value);
+        if (isNaN(val)) {
+          setOSASeverity('');
+        } else if (val < 5) {
+          setOSASeverity('none');
+        } else if (val < 15) {
+          setOSASeverity('mild');
+        } else if (val < 30) {
+          setOSASeverity('moderate');
+        } else {
+          setOSASeverity('severe');
+        }
+      });
+
+      // 6. Diet Chart File Upload Display
+      const dietFileInput = document.getElementById('diet-file-input');
+      const btnUploadDiet = document.getElementById('btn-upload-diet');
+      const dietFilenameText = document.getElementById('diet-filename-text');
+      const dietFileBadge = document.getElementById('diet-file-badge');
+      const p2DietStatus = document.getElementById('p2-diet-status');
+
+      btnUploadDiet.addEventListener('click', () => dietFileInput.click());
+      dietFileInput.addEventListener('change', () => {
+        if (dietFileInput.files && dietFileInput.files[0]) {
+          const name = dietFileInput.files[0].name;
+          dietFilenameText.textContent = name;
+          dietFileBadge.classList.remove('hidden');
+          p2DietStatus.textContent = `Chart: ${name}`;
+          p2DietStatus.classList.remove('text-slate-400');
+          p2DietStatus.classList.add('text-[#2e8b57]');
+          showToast('Diet chart attached to prescription.');
+        }
+      });
+
+      // 7. Digital Signature Image Upload
+      const sigBox = document.getElementById('sig-box');
+      const sigFileInput = document.getElementById('sig-file-input');
+      const sigImg = document.getElementById('sig-img');
+      const sigPlaceholder = document.getElementById('sig-placeholder');
+
+      sigBox.addEventListener('click', () => sigFileInput.click());
+      sigFileInput.addEventListener('change', () => {
+        if (sigFileInput.files && sigFileInput.files[0]) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            sigImg.src = e.target.result;
+            sigImg.classList.remove('hidden');
+            sigPlaceholder.classList.add('hidden');
+            showToast('Digital signature uploaded.');
+          };
+          reader.readAsDataURL(sigFileInput.files[0]);
+        }
+      });
+
+      // 8. Toolbar Actions: Print, Fill Sample Data, Clear Pad
+      document.getElementById('btn-print').addEventListener('click', () => {
+        window.print();
+      });
+
+      function selectPill(groupId, val) {
+        const group = document.getElementById(groupId);
+        if (!group) return;
+        group.querySelectorAll('.rx-pill').forEach(p => {
+          p.classList.remove('active', 'active-green', 'active-amber', 'active-red');
+          if (p.dataset.val === val || p.dataset.unit === val) {
+            p.classList.add('active');
+          }
+        });
+      }
+
+      document.getElementById('btn-sample').addEventListener('click', () => {
+        // Page 1 Sample Data
+        const now = new Date();
+        const localISO = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        p1Date.value = localISO;
+        p1Name.value = 'Rajesh Kumar Sharma';
+        p1Age.value = '48';
+        document.querySelector('input[name="p1-gender"][value="Male"]').checked = true;
+        document.getElementById('p1-contact').value = '+91 98110-45231';
+        document.getElementById('p1-city').value = 'Dehradun, Uttarakhand';
+        p1Physician.value = 'Dr. A. Goyal (MD, Sleep Medicine)';
+        document.getElementById('mode-video').checked = true;
+        document.getElementById('mode-inperson').checked = false;
+        document.getElementById('mode-audio').checked = false;
+
+        htInput.value = '174';
+        wtInput.value = '92';
+        updateBMI();
+        document.getElementById('vital-bp-sys').value = '138';
+        document.getElementById('vital-bp-dia').value = '86';
+
+        document.getElementById('comorb-htn').checked = true;
+        document.getElementById('comorb-dm').checked = true;
+        document.getElementById('comorb-cad').checked = false;
+        document.getElementById('comorb-dep').checked = false;
+        document.getElementById('comorb-asthma').checked = false;
+        document.getElementById('comorb-other').value = 'Mild GERD';
+
+        document.querySelector('input[name="driving-safety"][value="Near Accident"]').checked = true;
+
+        document.getElementById('clinical-possibility').value = 'High pretest probability for Moderate-to-Severe Obstructive Sleep Apnea (OSA).';
+        document.getElementById('badge-possibility').classList.add('is-verified');
+
+        document.getElementById('test-advised').value = 'Level I In-Lab Polysomnography (Split-night titration if AHI > 20).';
+        document.getElementById('badge-test').classList.add('is-verified');
+
+        const nextWeek = new Date(now.getTime() + 4 * 86400000).toISOString().slice(0, 10);
+        document.getElementById('book-test-date').value = nextWeek;
+        document.getElementById('book-test-loc').value = 'Dehradun Sleep Lab (Home/Lab)';
+
+        document.getElementById('symp-duration').value = '18';
+        selectPill('symp-unit-group', 'Months');
+        document.getElementById('p1-symptoms').value = 'Habitual loud snoring, witnessed apneas by spouse, excessive daytime sleepiness (ESS: 15/24), non-refreshing sleep, and morning dry mouth.';
+        document.getElementById('p1-clinical-notes').value =
+          '• Sleep Schedule: Bedtime 11:00 PM, Wake time 6:30 AM, 2-3 nocturnal awakenings (nocturia).\n' +
+          '• STOP-BANG Score: 6/8 (High Risk).\n' +
+          '• Airway Exam (Video): Mallampati Grade III, crowded oropharynx, no obvious nasal septal deviation.\n' +
+          '• Systemic: No orthopnea or pedal edema. History of drowsy driving episode 2 months ago.';
+
+        document.getElementById('p1-medications').value =
+          '1. Tab. Telmisartan 40 mg — 1 tab OD (morning)\n' +
+          '2. Tab. Metformin 500 mg SR — 1 tab BD after meals\n' +
+          '3. No sedatives / hypnotics / opioids.';
+
+        // Page 2 Sample Data
+        selectPill('psg-level-group', 'Level I');
+        ahiInput.value = '34.6';
+        document.getElementById('metric-t90').value = '18.5';
+        document.getElementById('metric-odi').value = '31.2';
+        setOSASeverity('severe');
+
+        dietFilenameText.textContent = 'High_Protein_1600kcal_Plan.pdf';
+        dietFileBadge.classList.remove('hidden');
+        p2DietStatus.textContent = 'Chart: High_Protein_1600kcal_Plan.pdf';
+        p2DietStatus.classList.remove('text-slate-400');
+        p2DietStatus.classList.add('text-[#2e8b57]');
+
+        document.getElementById('followup-after').value = '4 weeks with PAP compliance report';
+        document.getElementById('sleep-coach-contact').value = '+91 1800-000-SLEEP / sleepcareclinic.in/coach';
+
+        selectPill('pap-type-group', 'AutoPAP');
+        document.getElementById('pap-pressure').value = '6 - 14';
+        selectPill('pap-ramp-group', '15');
+        document.getElementById('pap-humidifier').value = '3';
+        selectPill('pap-mask-group', 'Nasal');
+        selectPill('pap-size-group', 'M');
+        selectPill('lateral-toggle-group', 'Yes');
+
+        document.getElementById('diet-kcal').value = '1600';
+        document.getElementById('p2-additional-rx').value =
+          '1. Fluticasone Furoate Nasal Spray — 2 puffs each nostril HS for 4 weeks (for nasal patency with PAP).\n' +
+          '2. Saline nasal rinse before bed as needed.\n' +
+          '3. Brisk walking 30–40 mins/day, 5 days/week; target 8–10% weight reduction over 6 months.';
+
+        sigDoctorName.value = 'Dr. A. Goyal, MD (Sleep Medicine) | Reg: UKMC-18703';
+        sigDoctorName.dataset.edited = 'true';
+
+        syncHeader();
+        showToast('Sample sleep consultation data filled.');
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], input[type="datetime-local"], textarea').forEach(el => {
+          el.value = '';
+        });
+        document.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(el => {
+          el.checked = false;
+        });
+        document.querySelectorAll('.rx-pill').forEach(p => {
+          p.classList.remove('active', 'active-green', 'active-amber', 'active-red');
+        });
+        document.querySelectorAll('.verified-badge').forEach(b => b.classList.remove('is-verified'));
+
+        // Restore default unit & sleep hygiene text
+        selectPill('symp-unit-group', 'Months');
+        document.getElementById('p2-sleep-hygiene').value =
+          'Maintain a consistent sleep-wake schedule; avoid caffeine, nicotine, and alcohol in the evening; avoid screens 1 hour before bedtime; keep bedroom dark, quiet, and cool.';
+
+        dietFilenameText.textContent = 'No file attached';
+        dietFileBadge.classList.add('hidden');
+        p2DietStatus.textContent = 'Chart: Not uploaded';
+        p2DietStatus.classList.add('text-slate-400');
+        p2DietStatus.classList.remove('text-[#2e8b57]');
+
+        sigImg.src = '';
+        sigImg.classList.add('hidden');
+        sigPlaceholder.classList.remove('hidden');
+        delete sigDoctorName.dataset.edited;
+
+        syncHeader();
+        showToast('Prescription pad cleared.');
+      });
+
+      // Initialize current date/time on load
+      const now = new Date();
+      p1Date.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      syncHeader();
+    })();
+  </script>
+</body>
+</html>
