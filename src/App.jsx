@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { 
   Moon, Search, RefreshCw, ChevronRight, X, ShieldAlert, 
-  Activity, Users, AlertTriangle, Sparkles, Filter, FileText
+  Activity, Users, AlertTriangle, Sparkles, Filter, FileText, ClipboardList
 } from 'lucide-react';
 import { fetchAllAssessments } from './supabaseClient';
 import { evaluateTestPathAndSafety } from './utils/clinicalRules';
@@ -237,6 +237,32 @@ export default function App() {
           >
             <FileText size={14} />
             <span>Prescription Pad</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => window.open('/follow-up-template.html', '_blank', 'noopener,noreferrer')}
+            title="Open Follow-Up Template"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              background: '#1B5A96',
+              border: '1px solid #1B5A96',
+              color: '#FFFFFF',
+              height: 36,
+              padding: '0 14px',
+              borderRadius: 9,
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'all 0.15s ease'
+            }}
+            onMouseEnter={e => e.currentTarget.style.background = '#1E40AF'}
+            onMouseLeave={e => e.currentTarget.style.background = '#1B5A96'}
+          >
+            <ClipboardList size={14} />
+            <span>Follow-Up Template</span>
           </button>
         </div>
       </header>
